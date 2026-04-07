@@ -130,11 +130,11 @@ AntibioSim provides four environments of increasing complexity, each modeling a 
 
 \section{Signal and Physics Models}
 
-The PK models implement standard compartmental analysis \citep{drusano2004antimicrobial}. The one-compartment model assumes instantaneous distribution with first-order elimination, suitable for antibiotics with rapid distribution (e.g., aminoglycosides). The two-compartment model adds a peripheral compartment with intercompartmental clearance, appropriate for drugs with significant tissue distribution (e.g., vancomycin).
+The PK models implement standard compartmental analysis \citep{drusano2004antimicrobial}. The current environments use one-compartment models with instantaneous distribution and first-order elimination, suitable for antibiotics with rapid distribution. The package also provides a two-compartment model with peripheral compartment and intercompartmental clearance for future extensions requiring more detailed tissue distribution modeling (e.g., vancomycin).
 
 The PD model uses the sigmoidal Emax (Hill) function, the standard in antimicrobial PK/PD \citep{regoes2004pharmacodynamic, mueller2004pharmacodynamic}. This captures the key pharmacological feature: a threshold concentration below which the drug has minimal effect, a steep transition zone, and saturation at high concentrations.
 
-The bacterial dynamics model couples logistic growth with PD-driven killing. The resistance extension adds a second population with reduced susceptibility (resistance factor = 0.1--0.15 of kill rate), fitness cost (10\% growth rate reduction), and stochastic mutation from susceptible to resistant at rate $\mu \approx 10^{-8}$ per cell per generation \citep{martinez2000mutation}.
+The bacterial dynamics model couples logistic growth with PD-driven killing. The resistance extension adds a second population with reduced susceptibility (resistance factor = 0.1--0.15 of kill rate, depending on environment), fitness cost (10\% growth rate reduction), and stochastic mutation from susceptible to resistant at a base rate $\mu \approx 10^{-8}$ per cell per generation \citep{martinez2000mutation}. In the ResistanceControl environment, the effective mutation rate is modulated by antibiotic spectrum pressure, reflecting the clinical observation that broad-spectrum agents exert greater selection pressure for resistance emergence.
 
 \subsection{Modeling Simplifications}
 
@@ -254,6 +254,10 @@ PPO vs Heuristic & better & better & better & better \\
 \end{tabular}
 \label{tab:efficiency}
 \end{table}
+
+\subsection{Statistical Notes}
+
+All results are reported as mean $\pm$ standard deviation over 50 evaluation episodes with seed 42. The ResistanceControl improvement ratio (20.5$\times$) is computed as the ratio of absolute reward magnitudes: $|-1336.26| / |-65.01| = 20.55$, reflecting the reduction in cumulative penalty. Due to high variance in AntibioticSelection and TherapySwitch, differences between PPO and random baselines in these environments are not statistically significant at $p < 0.05$; we report them as descriptive rather than confirmatory results. Reward scales differ across environments by design, as each environment models a distinct clinical decision with its own reward structure; cross-environment comparison of raw reward values is not meaningful.
 
 \section{Discussion and Limitations}
 
