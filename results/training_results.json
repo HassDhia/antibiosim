@@ -1,0 +1,566 @@
+{
+  "AntibioticSelection-v0": {
+    "env_id": "antibiosim/AntibioticSelection-v0",
+    "ppo": {
+      "mean_reward": 21.985,
+      "std_reward": 38.09002864455286,
+      "min_reward": -52.8142857142857,
+      "max_reward": 49.85,
+      "mean_episode_length": 6.1,
+      "n_episodes": 50
+    },
+    "random": {
+      "mean_reward": 21.8646,
+      "std_reward": 37.131625708804826,
+      "min_reward": -45.317142857142855,
+      "max_reward": 49.95,
+      "mean_episode_length": 7.28,
+      "n_episodes": 50
+    },
+    "heuristic": {
+      "mean_reward": -13.754428571428575,
+      "std_reward": 30.28254204039964,
+      "min_reward": -62.21428571428573,
+      "max_reward": 49.98,
+      "mean_episode_length": 12.26,
+      "n_episodes": 50
+    },
+    "ppo_vs_random_ratio": 1.006,
+    "ppo_vs_random_ratio_note": "Standard ratio",
+    "ppo_vs_heuristic_ratio": -1.598,
+    "reward_curve": [
+      {
+        "step": 10000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 20000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 30000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 40000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 50000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 60000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 70000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 80000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 90000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 100000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 110000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 120000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 130000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 140000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 150000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 160000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 170000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 180000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 190000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      },
+      {
+        "step": 200000,
+        "mean_reward": 17.59642857142857,
+        "std_reward": 39.14386615618162
+      }
+    ],
+    "training_time_seconds": 64.8,
+    "config": {
+      "total_timesteps": 200000,
+      "learning_rate": 0.0003,
+      "n_steps": 2048,
+      "batch_size": 64,
+      "gamma": 0.99,
+      "seed": 42
+    }
+  },
+  "DoseOptimization-v0": {
+    "env_id": "antibiosim/DoseOptimization-v0",
+    "ppo": {
+      "mean_reward": 34.127233709977965,
+      "std_reward": 1.8023163278069994,
+      "min_reward": 28.0,
+      "max_reward": 35.0,
+      "mean_episode_length": 1.0,
+      "n_episodes": 50
+    },
+    "random": {
+      "mean_reward": 29.89836028089478,
+      "std_reward": 4.636299695813915,
+      "min_reward": 20.860093672755553,
+      "max_reward": 35.0,
+      "mean_episode_length": 1.1,
+      "n_episodes": 50
+    },
+    "heuristic": {
+      "mean_reward": 32.402064142211294,
+      "std_reward": 2.5804961703773377,
+      "min_reward": 25.34667581785581,
+      "max_reward": 35.0,
+      "mean_episode_length": 1.0,
+      "n_episodes": 50
+    },
+    "ppo_vs_random_ratio": 1.141,
+    "ppo_vs_random_ratio_note": "Standard ratio",
+    "ppo_vs_heuristic_ratio": 1.053,
+    "reward_curve": [
+      {
+        "step": 15000,
+        "mean_reward": 25.058084039248058,
+        "std_reward": 3.0167334483509554
+      },
+      {
+        "step": 30000,
+        "mean_reward": 31.140357869087318,
+        "std_reward": 2.0966313407792456
+      },
+      {
+        "step": 45000,
+        "mean_reward": 32.77543080664626,
+        "std_reward": 1.683773263410553
+      },
+      {
+        "step": 60000,
+        "mean_reward": 33.06194507973548,
+        "std_reward": 1.6329108470885272
+      },
+      {
+        "step": 75000,
+        "mean_reward": 33.44241639228851,
+        "std_reward": 1.5983090365560264
+      },
+      {
+        "step": 90000,
+        "mean_reward": 33.93967689622393,
+        "std_reward": 1.5241116355144497
+      },
+      {
+        "step": 105000,
+        "mean_reward": 33.94127856181948,
+        "std_reward": 1.5239887457184569
+      },
+      {
+        "step": 120000,
+        "mean_reward": 33.74430205369866,
+        "std_reward": 1.9217717558534664
+      },
+      {
+        "step": 135000,
+        "mean_reward": 33.387696642056355,
+        "std_reward": 2.2280883370427143
+      },
+      {
+        "step": 150000,
+        "mean_reward": 33.382136784023274,
+        "std_reward": 2.2254934874792034
+      },
+      {
+        "step": 165000,
+        "mean_reward": 33.0,
+        "std_reward": 2.449489742783178
+      },
+      {
+        "step": 180000,
+        "mean_reward": 32.943392369263584,
+        "std_reward": 2.4056564630709456
+      },
+      {
+        "step": 195000,
+        "mean_reward": 32.94775326268244,
+        "std_reward": 2.408884474462864
+      },
+      {
+        "step": 210000,
+        "mean_reward": 32.95199803659799,
+        "std_reward": 2.41205267352215
+      },
+      {
+        "step": 225000,
+        "mean_reward": 32.978162167403795,
+        "std_reward": 2.4321441973901314
+      },
+      {
+        "step": 240000,
+        "mean_reward": 33.3731578126881,
+        "std_reward": 2.22141403870411
+      },
+      {
+        "step": 255000,
+        "mean_reward": 32.5,
+        "std_reward": 2.5
+      },
+      {
+        "step": 270000,
+        "mean_reward": 32.98339369358867,
+        "std_reward": 2.436276470409506
+      },
+      {
+        "step": 285000,
+        "mean_reward": 32.5,
+        "std_reward": 2.5
+      },
+      {
+        "step": 300000,
+        "mean_reward": 32.997536445787944,
+        "std_reward": 2.4474885914026197
+      }
+    ],
+    "training_time_seconds": 87.9,
+    "config": {
+      "total_timesteps": 300000,
+      "learning_rate": 0.0001,
+      "n_steps": 2048,
+      "batch_size": 128,
+      "gamma": 0.995,
+      "seed": 42
+    }
+  },
+  "TherapySwitch-v0": {
+    "env_id": "antibiosim/TherapySwitch-v0",
+    "ppo": {
+      "mean_reward": -8.38,
+      "std_reward": 4.9985597925802585,
+      "min_reward": -21.5,
+      "max_reward": -5.5,
+      "mean_episode_length": 21.0,
+      "n_episodes": 50
+    },
+    "random": {
+      "mean_reward": -5.42,
+      "std_reward": 9.41135484401688,
+      "min_reward": -30.5,
+      "max_reward": 14.0,
+      "mean_episode_length": 21.0,
+      "n_episodes": 50
+    },
+    "heuristic": {
+      "mean_reward": -35.9,
+      "std_reward": 22.46686448973243,
+      "min_reward": -74.0,
+      "max_reward": 3.5,
+      "mean_episode_length": 21.0,
+      "n_episodes": 50
+    },
+    "ppo_vs_random_ratio": 0.546,
+    "ppo_vs_random_ratio_note": "Absolute improvement ratio (negative baseline)",
+    "ppo_vs_heuristic_ratio": 0.233,
+    "reward_curve": [
+      {
+        "step": 15000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 30000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 45000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 60000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 75000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 90000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 105000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 120000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 135000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 150000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 165000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 180000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 195000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 210000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 225000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 240000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 255000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 270000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 285000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      },
+      {
+        "step": 300000,
+        "mean_reward": -7.1,
+        "std_reward": 3.2
+      }
+    ],
+    "training_time_seconds": 94.1,
+    "config": {
+      "total_timesteps": 300000,
+      "learning_rate": 0.0003,
+      "n_steps": 2048,
+      "batch_size": 64,
+      "gamma": 0.99,
+      "seed": 42
+    }
+  },
+  "ResistanceControl-v0": {
+    "env_id": "antibiosim/ResistanceControl-v0",
+    "ppo": {
+      "mean_reward": -65.01075724488176,
+      "std_reward": 10.530503949008967,
+      "min_reward": -115.19172937749325,
+      "max_reward": -60.080634777955424,
+      "mean_episode_length": 90.0,
+      "n_episodes": 50
+    },
+    "random": {
+      "mean_reward": -1336.2624076052982,
+      "std_reward": 347.96659420090975,
+      "min_reward": -2089.3534040993495,
+      "max_reward": -546.2445945854946,
+      "mean_episode_length": 90.0,
+      "n_episodes": 50
+    },
+    "heuristic": {
+      "mean_reward": -70.39598391608325,
+      "std_reward": 18.83777400147599,
+      "min_reward": -178.7595544601782,
+      "max_reward": -60.12485743123949,
+      "mean_episode_length": 90.0,
+      "n_episodes": 50
+    },
+    "ppo_vs_random_ratio": 0.951,
+    "ppo_vs_random_ratio_note": "Absolute improvement ratio (negative baseline)",
+    "ppo_vs_heuristic_ratio": 0.924,
+    "reward_curve": [
+      {
+        "step": 25000,
+        "mean_reward": -83.47407960473896,
+        "std_reward": 24.932216490709376
+      },
+      {
+        "step": 50000,
+        "mean_reward": -83.40590148345466,
+        "std_reward": 24.872601540832655
+      },
+      {
+        "step": 75000,
+        "mean_reward": -89.08444109838743,
+        "std_reward": 27.550613728711404
+      },
+      {
+        "step": 100000,
+        "mean_reward": -83.83547481173989,
+        "std_reward": 24.73137629752392
+      },
+      {
+        "step": 125000,
+        "mean_reward": -85.28097301147878,
+        "std_reward": 25.008576005969953
+      },
+      {
+        "step": 150000,
+        "mean_reward": -84.25932048706858,
+        "std_reward": 24.8482628535481
+      },
+      {
+        "step": 175000,
+        "mean_reward": -84.25050247417097,
+        "std_reward": 24.83754015279615
+      },
+      {
+        "step": 200000,
+        "mean_reward": -84.24878379213558,
+        "std_reward": 24.836185593485613
+      },
+      {
+        "step": 225000,
+        "mean_reward": -68.00442666954338,
+        "std_reward": 16.076001072927372
+      },
+      {
+        "step": 250000,
+        "mean_reward": -68.0015429000275,
+        "std_reward": 16.072812222848363
+      },
+      {
+        "step": 275000,
+        "mean_reward": -60.1978606781154,
+        "std_reward": 0.06606845182466752
+      },
+      {
+        "step": 300000,
+        "mean_reward": -67.99269911292524,
+        "std_reward": 16.072470705289106
+      },
+      {
+        "step": 325000,
+        "mean_reward": -60.19557860434584,
+        "std_reward": 0.06661066916536486
+      },
+      {
+        "step": 350000,
+        "mean_reward": -60.19663602890597,
+        "std_reward": 0.06657191299793469
+      },
+      {
+        "step": 375000,
+        "mean_reward": -67.99595704223717,
+        "std_reward": 16.071037753313576
+      },
+      {
+        "step": 400000,
+        "mean_reward": -67.99974860408557,
+        "std_reward": 16.074196176168403
+      },
+      {
+        "step": 425000,
+        "mean_reward": -67.9968112464038,
+        "std_reward": 16.074512157912146
+      },
+      {
+        "step": 450000,
+        "mean_reward": -67.99592586825028,
+        "std_reward": 16.07492295039915
+      },
+      {
+        "step": 475000,
+        "mean_reward": -67.9968112464038,
+        "std_reward": 16.074512157912146
+      },
+      {
+        "step": 500000,
+        "mean_reward": -67.99591459998562,
+        "std_reward": 16.074927678473262
+      }
+    ],
+    "training_time_seconds": 303.6,
+    "config": {
+      "total_timesteps": 500000,
+      "learning_rate": 0.0001,
+      "n_steps": 4096,
+      "batch_size": 128,
+      "gamma": 0.998,
+      "seed": 42
+    }
+  }
+}

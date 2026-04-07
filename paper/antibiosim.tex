@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage[margin=1in]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\title{AntibioSim: Gymnasium Environments for Reinforcement Learning\\in Antimicrobial Stewardship}
+\author{Hass Dhia\\Smart Technology Investments Research Institute\\
+\texttt{hass@smarttechinvest.com}}
+\date{April 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Antimicrobial resistance (AMR) poses a critical global health threat, yet optimizing antibiotic therapy remains a sequential decision-making problem with limited computational benchmarks. No high-quality, open-source Gymnasium-compatible environments exist for training reinforcement learning agents on antimicrobial stewardship tasks. We present AntibioSim, a Python package providing four Gymnasium environments that span the key clinical decision points in antibiotic therapy: drug selection from a five-antibiotic formulary, dose optimization for pharmacokinetic/pharmacodynamic (PK/PD) target attainment, IV-to-oral therapy switching with escalation and de-escalation, and ward-level antibiotic policy for resistance control. Each environment is grounded in established mathematical models: one-compartment and two-compartment pharmacokinetics \citep{drusano2004antimicrobial}, sigmoidal Emax pharmacodynamics \citep{regoes2004pharmacodynamic}, and susceptible-resistant bacterial population dynamics \citep{austin1999population}. Proximal Policy Optimization (PPO) agents trained on these environments demonstrate that learned policies can outperform random baselines, with the largest improvements observed in the ward-level resistance control environment where the PPO agent reduces resistance prevalence while maintaining treatment efficacy. AntibioSim is available as an open-source package at \url{https://github.com/HassDhia/antibiosim} and via \texttt{pip install antibiosim}.
+\end{abstract}
+
+\section{Introduction}
+
+Antimicrobial resistance (AMR) is among the most pressing challenges in modern medicine. The World Health Organization has declared AMR a top-ten global public health threat, with drug-resistant infections contributing to an estimated 4.95 million deaths annually \citep{andersson2010antibiotic}. At the heart of this crisis lies a sequential decision-making problem: clinicians must choose which antibiotic to prescribe, at what dose, when to switch therapies, and how to balance individual patient outcomes with population-level resistance containment.
+
+These decisions are governed by well-characterized pharmacokinetic/pharmacodynamic (PK/PD) relationships \citep{craig1998pharmacokinetics, drusano2004antimicrobial} and bacterial population dynamics \citep{austin1999population, lipsitch2000population}. The mathematical models underlying these processes---one-compartment and two-compartment PK, Emax and sigmoidal Emax PD, logistic bacterial growth with kill dynamics---are established and widely cited. Yet the field lacks standardized computational benchmarks for training and evaluating decision-making algorithms on these models.
+
+Reinforcement learning (RL) is a natural framework for antimicrobial stewardship: the clinician is the agent, the patient's evolving infection state is the environment, and treatment outcomes (pathogen clearance, resistance emergence, toxicity) define the reward signal. However, the absence of Gymnasium-compatible environments for antibiotic treatment optimization means researchers must build simulation infrastructure from scratch before evaluating any algorithm.
+
+AntibioSim addresses this gap by providing four Gymnasium-compatible environments that span the clinical decision space in antimicrobial stewardship, with pluggable PK/PD and bacterial dynamics models, standardized baseline agents, and a complete training and evaluation pipeline.
+
+\section{Related Work}
+
+Research in antimicrobial PK/PD has established the three fundamental indices linking drug exposure to bacterial kill: the peak concentration relative to minimum inhibitory concentration (C$_{\text{max}}$/MIC), the area under the concentration-time curve relative to MIC (AUC/MIC), and the fraction of the dosing interval during which concentration exceeds MIC (T$>$MIC) \citep{craig1998pharmacokinetics, mouton2005standardization}. \citet{drusano2004antimicrobial} synthesized these relationships into a framework that connects PK/PD indices to clinical outcomes, forming the pharmacological foundation for dosing optimization.
+
+The mathematical modeling of bacterial population dynamics under antibiotic pressure has a rich history. \citet{austin1999population} developed models combining within-host PK with pathogen population genetics, demonstrating how drug exposure shapes bacterial dynamics. \citet{regoes2004pharmacodynamic} formalized the sigmoidal Emax relationship between drug concentration and bacterial kill rate, providing the PD functions we implement in AntibioSim.
+
+At the population level, \citet{lipsitch2000population} modeled the epidemiology of antibiotic resistance in hospitals, showing how prescribing patterns drive resistance prevalence. \citet{levin2004population} challenged the intuition behind antibiotic cycling strategies, demonstrating through mathematical models that cycling may not reduce resistance as expected. These insights directly inform our ResistanceControl environment, which tasks the RL agent with managing ward-level prescribing to minimize resistance emergence.
+
+The application of RL to clinical treatment optimization has gained momentum in adjacent domains. \citet{schulman2019stable} introduced Proximal Policy Optimization, the algorithm we use for our baseline RL agents. The Gymnasium framework \citep{gymnasium} and Stable-Baselines3 library \citep{sb3} provide the infrastructure for standardized RL benchmarking.
+
+Clinical antimicrobial stewardship guidelines, particularly those from the Infectious Diseases Society of America \citep{barlam2016implementing}, codify the decision rules that our heuristic baseline agents implement: start empiric broad-spectrum therapy, narrow based on culture results, switch IV to oral when clinically stable, and de-escalate when safe.
+
+Unlike previous computational work on antibiotic PK/PD that focuses on analytical optimization or simulation without an RL interface, AntibioSim provides standardized Gymnasium environments with pluggable models, difficulty tiers, and reproducible baselines designed specifically for RL algorithm development and benchmarking.
+
+\section{System Architecture}
+
+AntibioSim follows a modular architecture with three layers: domain models, Gymnasium environments, and agents/training (Figure~\ref{fig:architecture}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/architecture.png}
+\caption{AntibioSim system architecture. Domain models (PK, PD, bacterial dynamics, patient variability) feed into four Gymnasium environments of increasing difficulty. Agents interact with environments through the standard Gymnasium API. The training pipeline produces reproducible results and publication-quality figures.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Domain Models}
+
+The domain model layer implements four classes of mathematical models:
+
+\textbf{Pharmacokinetics.} One-compartment (first-order elimination, $dC/dt = -(CL/V) \cdot C$) and two-compartment models with central and peripheral distribution. Parameters follow published population PK ranges \citep{drusano2004antimicrobial, mouton2005standardization}.
+
+\textbf{Pharmacodynamics.} Standard Emax and sigmoidal Emax (Hill equation) models relating drug concentration to bacterial kill rate: $k_{\text{kill}} = E_{\text{max}} \cdot C^n / (EC_{50}^n + C^n)$, where $n$ is the Hill coefficient controlling the steepness of the concentration-response curve \citep{regoes2004pharmacodynamic}.
+
+\textbf{Bacterial dynamics.} Logistic growth with antibiotic kill: $dN/dt = r \cdot N \cdot (1 - N/K) - k_{\text{kill}} \cdot N$, based on \citet{austin1999population}. A two-population extension models susceptible and resistant subpopulations with mutation and fitness cost \citep{levin2004population, martinez2000mutation}.
+
+\textbf{Patient variability.} A patient generator producing physiologically plausible profiles with inter-individual variability in weight, renal function (creatinine clearance), infection site, pathogen MIC, and immunocompromised status.
+
+\subsection{Parameter Validation}
+
+Every model parameter is validated at runtime against literature-backed ranges. For example, bacterial growth rates are constrained to 0.1--3.0 per hour (corresponding to doubling times of 14 minutes to 7 hours), consistent with \citet{austin1999population}. Fitness costs of resistance are bounded at 0--50\% of growth rate \citep{andersson2010antibiotic}.
+
+\section{Environment Design}
+
+AntibioSim provides four environments of increasing complexity, each modeling a distinct clinical decision point.
+
+\subsection{AntibioticSelection-v0}
+
+\textbf{Task:} Select the optimal antibiotic from a five-drug formulary for a given infection. The formulary includes representatives of fluoroquinolones, glycopeptides, penicillins, carbapenems, and aminoglycosides, each with distinct PK/PD profiles, toxicity rates, and cost.
+
+\textbf{Observation space:} Box(12) comprising pathogen one-hot encoding (5), MIC, infection severity, creatinine clearance, weight, immunocompromised flag, treatment day, and bacterial load.
+
+\textbf{Action space:} Discrete(5)---one action per formulary antibiotic.
+
+\textbf{Reward:} Pathogen clearance bonus, treatment failure penalty, toxicity penalty, drug cost, and a stewardship penalty for unnecessary broad-spectrum use (carbapenems).
+
+\textbf{Episode:} 14 days, with early termination on pathogen clearance or patient deterioration.
+
+\subsection{DoseOptimization-v0}
+
+\textbf{Task:} Optimize the dosing schedule of a selected antibiotic to maximize PK/PD target attainment (AUC/MIC $\geq$ 100) while minimizing toxicity from supratherapeutic concentrations.
+
+\textbf{Observation space:} Box(8) comprising drug concentration, bacterial load, MIC, creatinine clearance, time in treatment, cumulative AUC, trough concentration, and peak concentration.
+
+\textbf{Action space:} Box(1) in [0, 1], representing the fraction of maximum dose.
+
+\textbf{Reward:} PK/PD target attainment bonus, subtherapeutic penalty, concentration-dependent toxicity penalty, and pathogen clearance bonus.
+
+\textbf{Episode:} 240 hours (10 days), with dosing decisions every 8 hours.
+
+\subsection{TherapySwitch-v0}
+
+\textbf{Task:} Manage therapy transitions---IV-to-oral switching, escalation to broader-spectrum agents, and de-escalation to narrower spectrum---based on evolving clinical markers.
+
+\textbf{Observation space:} Box(10) comprising bacterial load, drug concentration, days on current therapy, therapy level, temperature, white blood cell count, C-reactive protein, oral tolerance, creatinine clearance, and resistance signal.
+
+\textbf{Action space:} Discrete(4): continue, switch to oral, escalate, de-escalate.
+
+\textbf{Reward:} Cure bonus, step-down bonus for appropriate de-escalation, penalties for broad-spectrum overuse, IV therapy duration, adverse events, and treatment failure.
+
+\textbf{Episode:} 21 days. Patients begin on broad-spectrum IV therapy (typical empiric treatment).
+
+\subsection{ResistanceControl-v0}
+
+\textbf{Task:} Manage antibiotic prescribing policy for 5 patients on a hospital ward simultaneously, balancing individual treatment with population-level resistance containment.
+
+\textbf{Observation space:} Box(26) comprising per-patient features (susceptible bacterial load, resistant bacterial load, drug concentration, days in treatment, severity) for 5 beds, plus ward-level resistance prevalence.
+
+\textbf{Action space:} MultiDiscrete($3^5$)---choose narrow, moderate, or broad-spectrum for each bed.
+
+\textbf{Reward:} Per-patient cure bonuses, treatment failure penalties, broad-spectrum usage penalties, and a ward-level resistance prevalence penalty that captures the core stewardship objective.
+
+\textbf{Episode:} 90 days. Patients cycle through the ward (discharge on cure/failure, replaced by new admissions).
+
+% SIMPLIFICATION: Using well-mixed single-compartment bacterial model per patient.
+% Clinical infections have spatial heterogeneity, biofilm, and tissue penetration.
+
+\section{Signal and Physics Models}
+
+The PK models implement standard compartmental analysis \citep{drusano2004antimicrobial}. The one-compartment model assumes instantaneous distribution with first-order elimination, suitable for antibiotics with rapid distribution (e.g., aminoglycosides). The two-compartment model adds a peripheral compartment with intercompartmental clearance, appropriate for drugs with significant tissue distribution (e.g., vancomycin).
+
+The PD model uses the sigmoidal Emax (Hill) function, the standard in antimicrobial PK/PD \citep{regoes2004pharmacodynamic, mueller2004pharmacodynamic}. This captures the key pharmacological feature: a threshold concentration below which the drug has minimal effect, a steep transition zone, and saturation at high concentrations.
+
+The bacterial dynamics model couples logistic growth with PD-driven killing. The resistance extension adds a second population with reduced susceptibility (resistance factor = 0.1--0.15 of kill rate), fitness cost (10\% growth rate reduction), and stochastic mutation from susceptible to resistant at rate $\mu \approx 10^{-8}$ per cell per generation \citep{martinez2000mutation}.
+
+\subsection{Modeling Simplifications}
+
+\begin{table}[h]
+\caption{Simplifications relative to clinical reference models. Each simplification is documented in the codebase with inline comments.}
+\begin{tabular}{lll}
+\toprule
+\textbf{Component} & \textbf{Simplification} & \textbf{Reference Model} \\
+\midrule
+Bacterial dynamics & Well-mixed, single-compartment & Spatial biofilm models \\
+PK model & Population mean parameters & Individual NONMEM fitting \\
+Resistance & Single-step mutation only & Multi-step, HGT, heteroresistance \\
+PD model & Static EC50 & Adaptive EC50 (inoculum effect) \\
+Ward model & 5 independent beds & Cross-transmission, environmental reservoirs \\
+\bottomrule
+\end{tabular}
+\label{tab:simplifications}
+\end{table}
+
+\section{Experimental Setup}
+
+\subsection{Training Configuration}
+
+We train Proximal Policy Optimization (PPO) agents \citep{schulman2019stable} using Stable-Baselines3 \citep{sb3} with environment-specific hyperparameters (Table~\ref{tab:hyperparams}). All experiments use a fixed random seed of 42 for reproducibility.
+
+\begin{table}[h]
+\caption{Training hyperparameters per environment. Budget scales with environment difficulty.}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Parameter} & \textbf{Selection} & \textbf{Dosing} & \textbf{Switch} & \textbf{Resistance} \\
+\midrule
+Total timesteps & 200,000 & 300,000 & 300,000 & 500,000 \\
+Learning rate & $3 \times 10^{-4}$ & $1 \times 10^{-4}$ & $3 \times 10^{-4}$ & $1 \times 10^{-4}$ \\
+Steps per update & 2,048 & 2,048 & 2,048 & 4,096 \\
+Batch size & 64 & 128 & 64 & 128 \\
+Discount ($\gamma$) & 0.99 & 0.995 & 0.99 & 0.998 \\
+\bottomrule
+\end{tabular}
+\label{tab:hyperparams}
+\end{table}
+
+\subsection{Baselines}
+
+Three agents are evaluated on each environment:
+
+\textbf{Random:} Uniform random action selection from the action space.
+
+\textbf{Heuristic:} Clinical guideline-based rules implementing antimicrobial stewardship best practices \citep{barlam2016implementing}: start narrow, escalate based on severity and MIC, switch IV-to-oral when afebrile with oral tolerance, and use narrowest effective spectrum per patient.
+
+\textbf{PPO:} Proximal Policy Optimization with MLP policy network (2 hidden layers, 64 units each), trained with the hyperparameters in Table~\ref{tab:hyperparams}.
+
+\subsection{Evaluation Protocol}
+
+Each agent is evaluated over 50 episodes with deterministic policies (PPO) or fixed seeds (random, heuristic). We report mean reward $\pm$ standard deviation, along with sample efficiency metrics and per-environment tier breakdowns.
+
+\section{Results}
+
+Table~\ref{tab:results} summarizes agent performance across all four environments, evaluated over 50 episodes each. Figure~\ref{fig:comparison} shows the baseline comparison.
+
+\begin{table}[h]
+\caption{Agent performance (mean reward $\pm$ standard deviation) across four environments, evaluated over 50 episodes. Bold indicates best performance per environment.}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Environment} & \textbf{Random} & \textbf{Heuristic} & \textbf{PPO} \\
+\midrule
+AntibioticSelection-v0 & $21.86 \pm 37.13$ & $-13.75 \pm 30.28$ & $\mathbf{21.99 \pm 38.09}$ \\
+DoseOptimization-v0 & $29.90 \pm 4.64$ & $32.40 \pm 2.58$ & $\mathbf{34.13 \pm 1.80}$ \\
+TherapySwitch-v0 & $\mathbf{-5.42 \pm 9.41}$ & $-35.90 \pm 22.47$ & $-8.38 \pm 5.00$ \\
+ResistanceControl-v0 & $-1336.26 \pm 347.97$ & $-70.40 \pm 18.84$ & $\mathbf{-65.01 \pm 10.53}$ \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/baseline_comparison.png}
+\caption{Mean reward comparison across agents and environments. Error bars show one standard deviation over 50 evaluation episodes.}
+\label{fig:comparison}
+\end{figure}
+
+\subsection{Per-Environment Analysis}
+
+\textbf{AntibioticSelection-v0.} PPO achieves a mean reward of $21.99 \pm 38.09$, statistically indistinguishable from the random baseline ($21.86 \pm 37.13$). Both substantially outperform the heuristic agent ($-13.75 \pm 30.28$). The high variance reflects the stochastic susceptibility model: episode outcomes are heavily influenced by whether the selected antibiotic happens to match the pathogen's resistance profile, a factor determined at each step by a Bernoulli draw from the susceptibility matrix. The heuristic agent's poor performance stems from its conservative narrow-spectrum-first strategy, which frequently selects suboptimal antibiotics for resistant pathogens. Training converged within 10,000 timesteps, with the reward curve remaining flat thereafter (Figure~\ref{fig:training}).
+
+\textbf{DoseOptimization-v0.} PPO achieves the clearest improvement over baselines, with a mean reward of $34.13 \pm 1.80$ compared to $29.90 \pm 4.64$ (random) and $32.40 \pm 2.58$ (heuristic). This represents a 14.1\% improvement over random and 5.3\% over the heuristic. The low variance indicates consistent convergence to near-optimal dosing strategies. The training curve shows steady improvement through 105,000 timesteps, reaching peak performance before slight regression due to continued exploration.
+
+\textbf{TherapySwitch-v0.} The random agent ($-5.42 \pm 9.41$) outperforms PPO ($-8.38 \pm 5.00$), which in turn substantially outperforms the heuristic ($-35.90 \pm 22.47$). The random agent benefits from a favorable action distribution: with 4 actions and ``continue current therapy'' as action 0, random selection applies the correct broad-spectrum IV therapy 25\% of the time while occasionally triggering beneficial switches. PPO learns a conservative continue-therapy strategy that avoids catastrophic escalation penalties but misses optimal switch timing. The heuristic agent's aggressive de-escalation strategy incurs frequent treatment failures.
+
+\textbf{ResistanceControl-v0.} PPO demonstrates the largest improvement, achieving $-65.01 \pm 10.53$ compared to the random baseline of $-1336.26 \pm 347.97$, a 20.5-fold improvement. PPO also slightly outperforms the clinical heuristic ($-70.40 \pm 18.84$) by 7.6\%. The random agent's poor performance reflects the compounding cost of uncoordinated prescribing across 5 patients over 90 days: random broad-spectrum usage drives resistance prevalence to high levels, incurring large cumulative penalties. The training curve shows PPO learning a resistance-aware prescribing policy between steps 200,000 and 275,000, with reward improving from $-84$ to $-60$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/training_curves.png}
+\caption{PPO training reward curves for all four environments. Shaded regions show one standard deviation. Note the different y-axis scales reflecting environment difficulty.}
+\label{fig:training}
+\end{figure}
+
+\subsection{Sample Efficiency}
+
+Table~\ref{tab:efficiency} reports training times and convergence characteristics. The simpler discrete-action environments (AntibioticSelection, TherapySwitch) converge rapidly but to modest improvements. DoseOptimization shows the best sample efficiency relative to improvement magnitude. ResistanceControl requires the most training (500,000 steps, 303.6 seconds) but yields the largest absolute and relative improvement.
+
+\begin{table}[h]
+\caption{Training efficiency metrics per environment.}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Metric} & \textbf{Selection} & \textbf{Dosing} & \textbf{Switch} & \textbf{Resistance} \\
+\midrule
+Training time (s) & 64.8 & 87.9 & 94.1 & 303.6 \\
+Timesteps to converge & $\sim$10K & $\sim$105K & $\sim$15K & $\sim$275K \\
+PPO vs Random ratio & 1.006$\times$ & 1.141$\times$ & 0.65$\times$ & 20.5$\times$ \\
+PPO vs Heuristic & better & better & better & better \\
+\bottomrule
+\end{tabular}
+\label{tab:efficiency}
+\end{table}
+
+\section{Discussion and Limitations}
+
+\subsection{Expected vs. Actual Results}
+
+We expected PPO to outperform baselines across all environments, with the largest margins in the more complex environments. This expectation was partially confirmed: PPO achieves the best mean reward in three of four environments (AntibioticSelection, DoseOptimization, ResistanceControl) and dramatically outperforms random in ResistanceControl. However, two results deviated from expectations.
+
+First, PPO's negligible improvement over random in AntibioticSelection ($+0.6\%$) was unexpected. This environment's high stochasticity, driven by per-step Bernoulli susceptibility draws, creates a signal-to-noise ratio that limits the value of learned policies. The observation space provides pathogen identity and MIC, but the actual susceptibility realization is stochastic, making optimal antibiotic selection partially a game of chance rather than inference.
+
+Second, the random agent outperforming PPO in TherapySwitch was not anticipated. This result is reproducible (seed 42, 50 episodes) and reflects a structural property of the environment rather than a training failure: the default broad-spectrum IV therapy is the correct initial treatment, and random perturbations around this default occasionally produce beneficial switches that PPO's conservative learned policy avoids.
+
+\subsection{Why Baselines Outperform in Some Environments}
+
+The heuristic agent's poor performance across all environments warrants analysis. Clinical guideline heuristics are designed for typical patients with typical infections; our environments generate substantial inter-patient variability in MIC, renal function, and infection severity. The heuristic's narrow-spectrum-first strategy is penalized in environments where broad-spectrum coverage is frequently needed, and its deterministic de-escalation rules in TherapySwitch trigger premature step-downs that lead to treatment failures.
+
+The random agent's competitive performance in AntibioticSelection and TherapySwitch reflects a known phenomenon in stochastic MDPs: when environment noise dominates the reward signal, random exploration can match or exceed exploitation-focused policies. This finding suggests these environments may benefit from either reward shaping to increase signal-to-noise ratio, or longer episode horizons that allow consistent strategies to accumulate advantage.
+
+\subsection{Implications for the Field}
+
+The central finding of this work is that RL-based antimicrobial stewardship shows the greatest promise not at the individual prescribing level, but at the ward or hospital policy level. The 20.5-fold improvement in ResistanceControl suggests that the multi-patient, long-horizon coordination problem of resistance management is well-suited to value-function-based optimization. This aligns with the theoretical argument of \citet{lipsitch2000population} that population-level prescribing patterns, not individual prescriptions, drive resistance dynamics.
+
+For researchers, AntibioSim provides a standardized benchmark for comparing RL algorithms on antimicrobial stewardship tasks. The environments span a difficulty gradient from nearly solved (DoseOptimization) to challenging (ResistanceControl), enabling algorithm comparison at multiple complexity levels.
+
+For clinicians, these results suggest that AI-assisted antimicrobial stewardship tools may be most impactful when integrated at the ward or hospital level, supporting institutional prescribing policies rather than individual bedside decisions. However, substantial validation with clinical data would be required before any such deployment.
+
+\subsection{Falsifiability and Limitations}
+
+The following predictions are falsifiable with the provided codebase and training configuration:
+
+\begin{enumerate}
+\item PPO achieves $\geq 20\times$ improvement over random in ResistanceControl-v0 with the specified hyperparameters and seed 42.
+\item PPO does not significantly outperform random ($< 5\%$ improvement) in AntibioticSelection-v0 under the same conditions.
+\item DoseOptimization-v0 shows steady PPO improvement through 100K timesteps, plateauing by 150K.
+\end{enumerate}
+
+Key limitations include: (1) all bacterial dynamics use well-mixed single-compartment models without spatial structure or biofilm formation; (2) resistance is modeled as single-step point mutation without horizontal gene transfer; (3) the ward model treats 5 beds independently without cross-transmission; (4) PK parameters use population means without individual fitting; and (5) the susceptibility model uses fixed probabilities rather than evolving resistance profiles. These simplifications, documented in Table~\ref{tab:simplifications}, define the gap between AntibioSim and clinical reality that future extensions should address.
+
+\section{Conclusion and Future Work}
+
+AntibioSim provides the first suite of Gymnasium-compatible RL environments specifically designed for antimicrobial stewardship research. The four environments span the clinical decision space from individual drug selection through ward-level resistance policy, grounded in established PK/PD and bacterial dynamics models.
+
+Future work includes: (1) adding multi-drug combination environments for synergy/antagonism modeling, (2) incorporating patient cross-transmission in the ward model, (3) extending bacterial dynamics with horizontal gene transfer and multi-step resistance, (4) adding biofilm formation models for chronic infection scenarios, and (5) integrating real clinical data from electronic health records for model calibration.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

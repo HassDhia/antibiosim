@@ -1,0 +1,8 @@
+{
+  "surprise": "PPO achieves 20x reward improvement over random baseline in the multi-patient ResistanceControl environment, while showing negligible improvement in the simpler single-patient AntibioticSelection environment. The magnitude of RL advantage scales with environment complexity and multi-agent coordination requirements.",
+  "mechanism": "The ResistanceControl environment requires coordinating antibiotic spectrum choices across 5 simultaneous patients over 90 days, with delayed resistance emergence penalties. This temporal credit assignment and multi-patient coordination problem is poorly served by random or memoryless policies but well-suited to learned value functions that internalize the resistance-selection tradeoff.",
+  "implication": "RL-based antimicrobial stewardship may yield the largest clinical benefit not at the individual prescribing level (where simple heuristics suffice) but at the ward or hospital policy level, where multi-patient resistance dynamics create coordination challenges that exceed human intuition.",
+  "evidence_file": "results/training_results.json",
+  "baseline_exceeded": true,
+  "baseline_margin": "PPO mean reward -65.01 vs Random -1336.26 in ResistanceControl-v0 (20.5x improvement). PPO also surpasses clinical heuristic (-70.40) by 7.6%."
+}
